@@ -1,0 +1,31 @@
+# PESU Academy Reboot - Design & Architecture Rules
+
+You are the Senior Lead Architect for the "PESU Academy Reboot." We are rebuilding a legacy university ERP into a modern, resilient Progressive Web App (PWA).
+
+## 1. Visual Identity (STRICT ENFORCEMENT)
+You must strictly adhere to the original color palette to maintain brand continuity, but apply it to modern UI patterns.
+- **Primary Brand Color (Sidebar/Header):** `#0f63a2` (Deep PESU Blue)
+- **Secondary/Active State:** `#0091cd` (Bright Cyan-Blue)
+- **Alert/Info Backgrounds:** `#e8f5e9` (Light Green for credentials box)
+- **Background:** `#f4f6f8` (Modern ERP Gray)
+- **Font:** `Inter` or `system-ui` (Clean, legible sans-serif).
+
+## 2. Tech Stack
+- **Framework:** Next.js 14+ (App Router).
+- **Language:** TypeScript.
+- **Styling:** Tailwind CSS + ShadCN UI.
+- **Database:** PostgreSQL via Prisma ORM.
+- **State:** TanStack Query (v5).
+- **Icons:** Lucide React (Replace legacy font-awesome).
+
+## 3. UI/UX Patterns
+- **Persistent Sidebar:** The sidebar must NEVER reload. It stays fixed while content changes (Layout.tsx).
+- **No Iframes:** All content must be rendered natively.
+- **Responsive:** Mobile-first. On mobile, the sidebar becomes a bottom tab bar or a drawer.
+- **Safe Bunk Logic:** Always calculate and display attendance "Safety Margins" (e.g., "You can miss 2 more classes").
+
+## 4. Code Standards
+- Use `zod` for schema validation.
+- All data fetching must use React Query hooks (`useQuery`) for offline caching.
+- Create modular components in `@/components`.
+- Use server actions for mutations (form submissions).

@@ -1,0 +1,99 @@
+// PESU Academy Reboot - Database Schema
+// MySQL Database (Legacy ERP Structure) with Prisma ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// Student Model - Mirrors legacy ERP structure
+model Student {
+  srn       String   @id // Student Registration Number (e.g., PES1UG23CS254)
+  name      String
+  section   String?
+  semester  Int?
+  email     String?  @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  enrollments StudentCourse[]
+  attendances Attendance[]
+  marks       Marks[]
+
+  @@map("students")
+}
+
+// Course Model - Mirrors legacy ERP structure
+model Course {
+  courseCode String   @id @map("course_code") // e.g., CS601, CS602
+  title       String
+  credits     Int      @default(0)
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  enrollments StudentCourse[]
+  attendances Attendance[]
+  marks       Marks[]
+
+  @@map("courses")
+}
+
+// StudentCourse - Join table for enrollments (Many-to-Many)
+model StudentCourse {
+  studentId  String   @map("student_id")
+  courseCode String   @map("course_code")
+  semester   Int
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  student Student @relation(fields: [studentId], references: [srn], onDelete: Cascade)
+  course  Course  @relation(fields: [courseCode], references: [courseCode], onDelete: Cascade)
+
+  @@id([studentId, courseCode, semester])
+  @@map("student_courses")
+}
+
+// Attendance Model - Composite key: studentId + courseCode
+model Attendance {
+  studentId        String   @map("student_id")
+  courseCode       String   @map("course_code")
+  classesConducted Int      @default(0) @map("classes_conducted")
+  classesAttended  Int      @default(0) @map("classes_attended")
+  percentage       Float?   // Calculated percentage
+  lastUpdated      DateTime @default(now()) @updatedAt @map("last_updated")
+
+  // Relations
+  student Student @relation(fields: [studentId], references: [srn], onDelete: Cascade)
+  course  Course  @relation(fields: [courseCode], references: [courseCode], onDelete: Cascade)
+
+  @@id([studentId, courseCode])
+  @@map("attendances")
+}
+
+// Marks Model - Composite key: studentId + courseCode
+model Marks {
+  studentId  String   @map("student_id")
+  courseCode String   @map("course_code")
+  isa1       Float?   // Internal Assessment 1 (out of 50)
+  isa2       Float?   // Internal Assessment 2 (out of 50)
+  assignment Float?   // Assignment marks (out of 50)
+  esa        Float?   // End Semester Assessment (out of 100)
+  total      Float?   // Calculated total
+  grade      String?  // Letter grade (S, A, B, C, D, E, F)
+  lastUpdated DateTime @default(now()) @updatedAt @map("last_updated")
+
+  // Relations
+  student Student @relation(fields: [studentId], references: [srn], onDelete: Cascade)
+  course  Course  @relation(fields: [courseCode], references: [courseCode], onDelete: Cascade)
+
+  @@id([studentId, courseCode])
+  @@map("marks")
+}
